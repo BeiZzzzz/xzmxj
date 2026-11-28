@@ -64,6 +64,12 @@ description: 小镇梦想家的个人博客与安全学习心路历程。
 <div class="tl-desc">人机结合，成功利用暑假到达了 eduSRC 平台的核心白帽子。</div>
 <div class="tl-media"><figure class="tl-shot is-wide"><img src="/xzmxj/img/journey/10-edusrc-core.png" alt="eduSRC 核心白帽子" loading="lazy"><figcaption>eduSRC · 核心白帽子</figcaption></figure></div>
 </div>
+<div class="tl-item tl-item--mark">
+<div class="tl-date">2026.11.25</div>
+<div class="tl-title">到达 EDUSRC 网络安全专家</div>
+<div class="tl-desc">等级到达 EDUSRC「网络安全专家」，当年年榜第 6。希望继续努力吧，争取这一年拿下榜前十。</div>
+<div class="tl-media"><figure class="tl-shot is-wide"><img src="/xzmxj/img/journey/11-edusrc-expert.jpg" alt="EDUSRC 网络安全专家" loading="lazy"><figcaption>EDUSRC · 网络安全专家</figcaption></figure><figure class="tl-shot is-wide"><img src="/xzmxj/img/journey/12-edusrc-rank6.jpg" alt="EDUSRC 年榜第 6" loading="lazy"><figcaption>EDUSRC · 年榜第 6</figcaption></figure></div>
+</div>
 <div class="tl-item tl-item--now">
 <div class="tl-date">2026 - 至今</div>
 <div class="tl-title">继续前行</div>
