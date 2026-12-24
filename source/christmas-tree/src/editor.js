@@ -438,7 +438,7 @@
       playPreview(frame.srcdoc);
     } else {
       document.dispatchEvent(new Event('noel:preview-start'));
-      frame.src = 'scene.html?v=meteor2-replay';
+      frame.src = 'scene.html?v=meteor3-replay';
     }
   });
   form.addEventListener('submit', event => {
