@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030604" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Happy New Year · 3D 时间沙漏与星河倒计时</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ma-shan-zheng/index.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond/600.css" media="print" onload="this.media='all'" />
+  <script type="module" crossorigin src="./assets/index-DWrl-7H6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BLH-lol7.css">
+</head>
+<body class="intro-pending">
+  <canvas id="scene" aria-label="3D 时间沙漏与星河倒计时交互画布" tabindex="0"></canvas>
+
+  <h1
+    id="greeting"
+    class="greeting"
+    title="点击编辑祝福语（Enter 确认）"
+    aria-label="新年祝福语，点击可修改"
+  >Happy New Year</h1>
+  <div id="opening-greeting" class="opening-greeting" aria-hidden="true">
+    <div class="opening-year">2027</div>
+    <div class="opening-wish">新年快乐</div>
+    <div class="opening-our">我们的第 1 个新年</div>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="时间沙漏控制栏">
+    <button id="btn-rotate" class="tool-btn icon-btn" title="暂停/继续旋转 (Space)" aria-label="暂停自动旋转">❚❚</button>
+    <button id="btn-replay" class="tool-btn icon-btn" title="重播倒计时与开场 (I)" aria-label="重播倒计时与开场动画">✦</button>
+    <button id="btn-mode" class="tool-btn" title="切换时间沙漏与星云散开 (X)" aria-label="切换时间沙漏或星云模式">
+      <span id="mode-label">星云散开</span>
+    </button>
+    <button id="btn-photo-fireworks" class="tool-btn" type="button" aria-pressed="false">烟花秀</button>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div id="theme-group" class="theme-group" role="group" aria-label="主题配色切换"></div>
+
+    <div class="divider mobile-break" aria-hidden="true"></div>
+
+    <label class="quality-wrap" for="select-quality">
+      <span class="quality-title">画质</span>
+      <select id="select-quality" aria-label="渲染画质">
+        <option value="low">流畅</option>
+        <option value="medium" selected>标准</option>
+        <option value="high">精细</option>
+      </select>
+    </label>
+
+    <button id="btn-cam" class="tool-btn cam-btn" title="开启摄像头手势交互" aria-label="开启或关闭手势控制">
+      <span class="cam-dot" aria-hidden="true"></span>
+      <span>手势</span>
+    </button>
+    <button id="btn-photos" class="tool-btn" title="管理交互照片挂件 (G)" aria-label="管理照片挂件">
+      <span>照片</span>
+      <span id="photo-badge" class="photo-badge hidden">0</span>
+    </button>
+    <button id="btn-blessing" class="tool-btn" title="编辑开场结束后的祝福文字" aria-label="编辑祝福文字">祝福</button>
+    <a id="make-own-tree" class="tool-btn hidden">制作我的时间沙漏</a>
+
+    <button id="btn-reset" class="tool-btn" title="重置视角 (R)" aria-label="重置相机视角">重置</button>
+    <button id="btn-toolbar-landscape" class="tool-btn" type="button" hidden>横屏</button>
+    <button id="btn-full" class="tool-btn" type="button" title="切换全屏 (F)" aria-label="切换全屏">全屏</button>
+    <button id="btn-music-next" class="tool-btn" type="button" title="切换内置新年曲目 (N)" aria-label="切换下一首新年曲目">切歌</button>
+    <button id="btn-toolbar-hide" class="tool-btn" title="隐藏控制栏 (H)" aria-label="收起设置">收起</button>
+    <div id="status" class="status">正在点亮星河…</div>
+  </div>
+  <button id="btn-toolbar-show" class="toolbar-restore hidden" type="button" title="展开设置 (H)" aria-label="展开设置">
+    <svg class="toolbar-restore-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="toolbar-restore-label">设置</span>
+  </button>
+  <button id="btn-landscape" class="landscape-toggle" type="button" hidden>横屏</button>
+  <button id="btn-sound" class="sound-toggle is-ready" type="button" title="关闭音乐与音效 (M)" aria-label="关闭音乐与音效" aria-pressed="true">
+    <svg class="sound-icon sound-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="17" cy="16" r="3"/>
+    </svg>
+    <svg class="sound-icon sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="17" cy="16" r="3"/>
+      <path d="M3 3l18 18"/>
+    </svg>
+  </button>
+
+  <div id="blessing-lock" class="blessing-lock hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-lock-title">
+    <div class="blessing-lock-scrim" aria-hidden="true"></div>
+    <div class="blessing-lock-card">
+      <div class="blessing-lock-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="32" r="28.5" opacity=".32"/>
+          <rect x="19" y="29" width="26" height="19" rx="5" fill="rgba(248,214,130,.08)"/>
+          <path class="blessing-lock-shackle" d="M24 29v-5a8 8 0 0 1 16 0v5"/>
+          <circle cx="32" cy="37" r="2.4" fill="currentColor" stroke="none"/>
+          <path d="M32 39.4v4.6"/>
+        </svg>
+      </div>
+      <div class="blessing-lock-eyebrow">TO: 湘湘~</div>
+      <h2 id="blessing-lock-title" class="blessing-lock-title">有一封只写给你的信</h2>
+      <p id="blessing-lock-sub" class="blessing-lock-sub">信被一把小锁轻轻收好了，<br>只有知道我们约定的人，才能把它打开。</p>
+      <form id="blessing-lock-form" class="blessing-lock-form" autocomplete="off" novalidate>
+        <input id="blessing-lock-input" class="blessing-lock-input" type="text" inputmode="numeric" maxlength="12" placeholder="输入我们的口令" aria-label="请输入解锁口令" aria-describedby="blessing-lock-hint blessing-lock-error" />
+        <button id="blessing-lock-btn" class="blessing-lock-btn" type="submit">解锁这份祝福</button>
+      </form>
+      <p id="blessing-lock-error" class="blessing-lock-error" role="alert" aria-live="polite"></p>
+      <p id="blessing-lock-hint" class="blessing-lock-hint">提示：是你的生日呀</p>
+    </div>
+  </div>
+
+  <div id="intro-poetry" class="intro-poetry hidden" aria-hidden="true">
+    <div id="poetry-letter" class="poetry-letter" title="点击编辑祝福文字">
+      <div class="letter-secure-pill">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span>檀立洲 → 吴湘凝 · 证书有效 · 有效期至 ∞</span>
+      </div>
+      <div id="poetry-to" class="poetry-to"></div>
+      <div id="poetry-age" class="poetry-age"></div>
+      <div id="poetry-lines" class="poetry-lines"></div>
+      <div id="poetry-sign" class="poetry-sign"></div>
+    </div>
+  </div>
+
+  <aside id="whisper-card" class="whisper-card hidden" aria-label="加密悄悄话">
+    <div class="whisper-head">
+      <span class="whisper-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/><path d="M12 16.4v1.6"/></svg>
+      </span>
+      <span class="whisper-title">加密悄悄话</span>
+      <span class="whisper-meta">AES-256-GCM</span>
+    </div>
+    <div class="whisper-cipher" id="whisper-cipher"></div>
+    <button id="whisper-btn" class="whisper-btn" type="button">点我解密</button>
+    <div id="whisper-plain" class="whisper-plain hidden"></div>
+    <div id="whisper-note" class="whisper-note"></div>
+  </aside>
+
+  <div id="hand-reticle" class="hand-reticle hidden" aria-hidden="true"></div>
+
+  <aside id="cam-hud" class="cam-hud hidden" aria-live="polite">
+    <div class="cam-hud-header">
+      <span class="cam-hud-title">手势交互</span>
+      <div class="cam-hud-actions">
+        <button id="btn-cam-collapse" class="cam-close cam-collapse-btn" title="收起或展开摄像头画面" aria-label="收起摄像头画面">收起</button>
+        <button id="btn-cam-close" class="cam-close" title="关闭摄像头" aria-label="关闭摄像头">×</button>
+      </div>
+    </div>
+    <div class="cam-preview-wrap">
+      <video id="webcam-video" playsinline muted></video>
+      <canvas id="webcam-canvas" width="208" height="156"></canvas>
+    </div>
+    <div id="gesture-badge" class="gesture-badge">准备中…</div>
+    <div id="cam-progress" class="cam-progress hidden" aria-hidden="true">
+      <div id="cam-progress-bar" class="cam-progress-bar"></div>
+    </div>
+    <div id="cam-error" class="cam-error hidden"></div>
+    <div class="gesture-legend">
+      <span>✊ 聚沙漏</span>
+      <span>🖐 星云</span>
+      <span>🤏 抓照/星光</span>
+      <span>👋 旋转/远近缩放</span>
+      <span class="gesture-fireworks">
+        3 → 2 → 1 · 烟花秀<br>
+        <svg width="90" height="24" viewBox="0 0 90 24" role="img" aria-label="用同一只手伸出食指、中指和无名指，再依次收起无名指、中指">
+          <defs>
+            <g id="fireworks-hand-palm">
+              <path fill="#e8bf70" d="M4 11.5c-1.4.1-2.5 1.2-2.5 2.7 0 .8.3 1.5.8 2.1l3.1 3.6c1.3 1.5 2.6 2.1 4.8 2.1h3.6c3.7 0 6.2-2.7 6.2-6.2V13c0-1.5-1.1-2.6-2.6-2.6H7.6c-1 0-1.8.6-2.2 1.4-.4-.2-.9-.3-1.4-.3Z"/>
+              <path fill="none" stroke="#946529" stroke-linecap="round" d="M5.4 11.8 8 14.4c.6.6 1.6.8 2.4.5l1.8-.7"/>
+            </g>
+            <path id="fireworks-hand-index" d="M7 12 6.4 5.5"/>
+            <path id="fireworks-hand-middle" d="M11 12V3.5"/>
+          </defs>
+          <g fill="none" stroke="#e8bf70" stroke-width="3.2" stroke-linecap="round">
+            <use href="#fireworks-hand-index"/>
+            <use href="#fireworks-hand-middle"/>
+            <path d="M15 12l.6-6.5"/>
+            <use href="#fireworks-hand-index" x="34"/>
+            <use href="#fireworks-hand-middle" x="34"/>
+            <use href="#fireworks-hand-index" x="68"/>
+          </g>
+          <use href="#fireworks-hand-palm"/>
+          <use href="#fireworks-hand-palm" x="34"/>
+          <use href="#fireworks-hand-palm" x="68"/>
+          <path d="M24 12h7m-3-3 3 3-3 3m30-3h7m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </div>
+  </aside>
+
+  <input id="photo-input" type="file" accept="image/*" multiple class="hidden" />
+
+  <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="photo-modal-title">星河照片挂件</strong>
+        <button id="btn-photo-close" class="cam-close" aria-label="关闭照片管理">×</button>
+      </div>
+      <div id="photo-edit-actions" class="photo-modal-actions">
+        <button id="btn-photo-upload" class="tool-btn active">上传照片</button>
+        <button id="btn-photo-clear" class="tool-btn">清空</button>
+        <button id="btn-tree-share" class="tool-btn">分享时间沙漏</button>
+        <button id="btn-tree-share-manage" class="tool-btn">管理分享</button>
+      </div>
+      <p id="photo-modal-status" class="photo-modal-tip hidden" role="status"></p>
+      <div id="photo-grid" class="photo-grid"></div>
+      <p class="photo-modal-tip">照片将沿金色轨道环绕时间沙漏旋转，也可张掌进入「星云散开」浏览。点击或捏住照片即可放大，再次点击画布返回。</p>
+    </div>
+  </div>
+
+  <dialog id="tree-share-dialog" class="tree-share-dialog" aria-labelledby="tree-share-title">
+    <div class="photo-modal-header">
+      <strong id="tree-share-title">分享时间沙漏</strong>
+      <form method="dialog">
+        <button id="tree-share-close" class="cam-close" aria-label="关闭分享窗口">×</button>
+      </form>
+    </div>
+    <div id="tree-share-content"></div>
+    <p id="tree-share-status" class="photo-modal-tip" role="status"></p>
+  </dialog>
+
+  <dialog id="upload-notice-dialog" class="upload-notice-dialog" aria-labelledby="upload-notice-title" aria-live="polite">
+    <div class="upload-notice-status">
+      <span class="upload-notice-spinner" aria-hidden="true"></span>
+      <span id="upload-notice-progress">正在处理照片，请稍候…</span>
+    </div>
+    <strong id="upload-notice-title" class="upload-notice-title">开源说明与版权声明</strong>
+    <div class="upload-notice-body">
+      <p>欢迎大家体验和使用本开源项目！如果喜欢这个项目，欢迎点一个 Star ⭐ 支持一下！</p>
+      <p>想查看项目演示效果和详细使用教程，欢迎关注我的抖音号：<span class="upload-notice-highlight">Vvxxx1223</span>，抖音里有详细使用教程。</p>
+      <p><strong>原创声明：</strong>本项目代码与视觉/交互设计均为个人倾心打造。如需基于本项目进行二次创作、转载、视频展示或用于其他场景，请务必明确标注原创来源与作者信息（本 GitHub 仓库及抖音号 <span class="upload-notice-highlight">Vvxxx1223</span>）；未经授权严禁抹除署名、倒卖或违规商用，侵权必究。</p>
+    </div>
+  </dialog>
+
+  <div id="blessing-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-modal-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="blessing-modal-title">编辑新年祝福</strong>
+        <button id="btn-blessing-close" class="cam-close" aria-label="关闭祝福编辑">×</button>
+      </div>
+      <div class="blessing-header-fields">
+        <label class="blessing-field">
+          <span>称呼 / 抬头</span>
+          <input id="input-blessing-to" class="blessing-input" type="text" maxlength="40" placeholder="例如：TO: 湘湘~" />
+        </label>
+        <label class="blessing-field">
+          <span>年份（3D 立体数字）</span>
+          <input id="input-blessing-age" class="blessing-input" type="text" inputmode="numeric" maxlength="4" placeholder="例如：2027" />
+        </label>
+      </div>
+      <label class="blessing-field">
+        <span>祝福正文（每行一句）</span>
+        <textarea id="input-blessing-body" class="blessing-textarea" rows="6" placeholder="每行输入一句新年祝福语…"></textarea>
+      </label>
+      <div class="blessing-firework-fields">
+        <label class="blessing-field">
+          <span>祝福者名字（选填）</span>
+          <input id="input-blessing-sender" class="blessing-input" type="text" maxlength="16" placeholder="例如 檀立洲" />
+        </label>
+        <label class="blessing-field">
+          <span>烟花文字</span>
+          <input id="input-blessing-firework" class="blessing-input" type="text" maxlength="24" placeholder="吴湘凝 2027 平安喜乐" />
+        </label>
+      </div>
+      <div class="photo-modal-actions">
+        <button id="btn-blessing-save" class="tool-btn active">保存并预览</button>
+        <button id="btn-blessing-reset" class="tool-btn">恢复默认</button>
+        <button id="btn-blessing-cancel" class="tool-btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint" class="hint">拖拽旋转 · 滚轮缩放 · 点击照片/撒星光 · G 抓照片 · Space 暂停 · X 星云</div>
+  <div class="brand-mark" aria-hidden="true">✧ Happy New Year ✧<span class="brand-mark-sub">连接保持中 · 有效期：余生</span></div>
+
+  <canvas id="blessing-finale" class="blessing-finale" role="img" hidden></canvas>
+
+  <div id="share-invite-overlay" class="share-invite-overlay" role="dialog" aria-modal="true" aria-label="新年贺卡开启窗口" hidden>
+    <div class="invite-card-stage">
+      <div class="greeting-card-frame">
+        <div class="greeting-card-eyebrow">✦ HAPPY NEW YEAR ✦</div>
+        <div class="greeting-card-script">Happy New Year</div>
+        <div id="invite-to-text" class="greeting-card-subtitle">TO: 湘湘~ · 2027 新年快乐</div>
+        <button id="invite-envelope-trigger" class="greeting-card-art-btn" type="button" aria-label="轻触开启新年贺卡">
+          <img id="invite-card-image" class="greeting-card-img" src="./images/card-hourglass.jpg" alt="时间沙漏新年贺卡" />
+        </button>
+        <p class="invite-prompt">是否要收下这份新年贺卡？</p>
+        <button id="btn-invite-accept" class="invite-accept-btn" type="button">✦ 轻触启封</button>
+      </div>
+      <button id="btn-invite-landscape" class="invite-landscape-btn" type="button" hidden>
+        <svg class="invite-landscape-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="6" width="18" height="12" rx="2.5"/>
+          <path d="M17.5 12h.01"/>
+        </svg>
+        <span>点击横屏</span>
+      </button>
+    </div>
+
+    <div class="countdown-stage" aria-live="polite">
+      <div id="countdown-date" class="countdown-date">2026年12月31日  冬月廿三  周四</div>
+      <div class="flip-clock" role="timer" aria-label="跨年倒计时">
+        <div id="flip-hours" class="flip-card">
+          <div class="flip-digit" data-digit="0">
+            <div class="flip-top"><span>2</span></div>
+            <div class="flip-bottom"><span>2</span></div>
+            <div class="flip-flap-top"><span>2</span></div>
+            <div class="flip-flap-bottom"><span>2</span></div>
+          </div>
+          <div class="flip-digit" data-digit="1">
+            <div class="flip-top"><span>3</span></div>
+            <div class="flip-bottom"><span>3</span></div>
+            <div class="flip-flap-top"><span>3</span></div>
+            <div class="flip-flap-bottom"><span>3</span></div>
+          </div>
+          <div class="flip-hinge" aria-hidden="true"></div>
+        </div>
+        <div id="flip-minutes" class="flip-card">
+          <div class="flip-digit" data-digit="0">
+            <div class="flip-top"><span>5</span></div>
+            <div class="flip-bottom"><span>5</span></div>
+            <div class="flip-flap-top"><span>5</span></div>
+            <div class="flip-flap-bottom"><span>5</span></div>
+          </div>
+          <div class="flip-digit" data-digit="1">
+            <div class="flip-top"><span>9</span></div>
+            <div class="flip-bottom"><span>9</span></div>
+            <div class="flip-flap-top"><span>9</span></div>
+            <div class="flip-flap-bottom"><span>9</span></div>
+          </div>
+          <div class="flip-hinge" aria-hidden="true"></div>
+        </div>
+        <div id="flip-seconds" class="flip-card">
+          <div class="flip-digit" data-digit="0">
+            <div class="flip-top"><span>5</span></div>
+            <div class="flip-bottom"><span>5</span></div>
+            <div class="flip-flap-top"><span>5</span></div>
+            <div class="flip-flap-bottom"><span>5</span></div>
+          </div>
+          <div class="flip-digit" data-digit="1">
+            <div class="flip-top"><span>5</span></div>
+            <div class="flip-bottom"><span>5</span></div>
+            <div class="flip-flap-top"><span>5</span></div>
+            <div class="flip-flap-bottom"><span>5</span></div>
+          </div>
+          <div class="flip-hinge" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div id="countdown-caption" class="countdown-caption">--2026 杀青快乐--</div>
+    </div>
+  </div>
+
+  <div id="webgl-error" class="error-overlay hidden">
+    <strong id="webgl-error-title">无法启动 3D 星河场景</strong>
+    <p id="webgl-error-text">请使用支持 WebGL2 的最新版 Chrome、Edge、Safari 或 Firefox，并开启硬件加速。</p>
+    <div id="share-fallback" class="hidden"></div>
+  </div>
+
+</body>
+</html>
